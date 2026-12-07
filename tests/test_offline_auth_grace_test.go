@@ -355,6 +355,9 @@ func TestConcurrentOfflineVerifyKeepsWatermark(t *testing.T) {
 func TestStatsAndConfigReportOccupancy(t *testing.T) {
 	g := newOfflineGrace(2, 3)
 	mustOnline(t, g, "account-1", "device-1", "material-v1", 0)
+	if err := g.SetStep(1); err != nil {
+		t.Fatalf("SetStep(1) failed: %v", err)
+	}
 	mustOnline(t, g, "account-1", "device-2", "material-v1", 1)
 	if err := g.SetStep(3); err != nil {
 		t.Fatalf("SetStep(3) failed: %v", err)
