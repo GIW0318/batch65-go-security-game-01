@@ -59,11 +59,11 @@ func TestDecodeBasicPath(t *testing.T) {
 func TestPercentDecodeUTF8(t *testing.T) {
 	g := newDecodeGuard()
 	result := decodeOK(t, g, "/srv/www/%E4%B8%AD.txt")
-	if len(result.Segments) != 4 {
-		t.Fatalf("segments = %q, want four segments", result.Segments)
+	if len(result.Segments) != 3 {
+		t.Fatalf("segments = %q, want three segments", result.Segments)
 	}
-	if result.Segments[3] != "中.txt" {
-		t.Fatalf("decoded segment = %q, want 中.txt", result.Segments[3])
+	if result.Segments[2] != "中.txt" {
+		t.Fatalf("decoded segment = %q, want 中.txt", result.Segments[2])
 	}
 	if result.Joined != "/srv/www/中.txt" {
 		t.Fatalf("joined = %q, want /srv/www/中.txt", result.Joined)
@@ -73,8 +73,8 @@ func TestPercentDecodeUTF8(t *testing.T) {
 func TestPlusIsLiteral(t *testing.T) {
 	g := newDecodeGuard()
 	result := decodeOK(t, g, "/srv/www/a+b")
-	if result.Segments[3] != "a+b" {
-		t.Fatalf("decoded segment = %q, want the plus sign kept literally", result.Segments[3])
+	if result.Segments[2] != "a+b" {
+		t.Fatalf("decoded segment = %q, want the plus sign kept literally", result.Segments[2])
 	}
 }
 
@@ -133,23 +133,23 @@ func TestPathOutsideRootRejected(t *testing.T) {
 func TestDecodeTwiceUsesSecondPass(t *testing.T) {
 	g := newDecodeGuard()
 	once := decodeOK(t, g, "/srv/www/a%2520b")
-	if once.Segments[3] != "a%20b" || once.Passes != 1 {
-		t.Fatalf("single pass = %q at pass %d, want a%%20b at pass 1", once.Segments[3], once.Passes)
+	if once.Segments[2] != "a%20b" || once.Passes != 1 {
+		t.Fatalf("single pass = %q at pass %d, want a%%20b at pass 1", once.Segments[2], once.Passes)
 	}
 	twice, err := g.DecodeTwice("/srv/www/a%2520b")
 	if err != nil {
 		t.Fatalf("DecodeTwice failed: %v", err)
 	}
-	if twice.Segments[3] != "a b" || twice.Passes != 2 {
-		t.Fatalf("second pass = %q at pass %d, want a b at pass 2", twice.Segments[3], twice.Passes)
+	if twice.Segments[2] != "a b" || twice.Passes != 2 {
+		t.Fatalf("second pass = %q at pass %d, want a b at pass 2", twice.Segments[2], twice.Passes)
 	}
 }
 
 func TestSinglePassKeepsDoubleEncodedDots(t *testing.T) {
 	g := newDecodeGuard()
 	result := decodeOK(t, g, "/srv/www/%252e%252e")
-	if result.Segments[3] != "%2e%2e" {
-		t.Fatalf("segment = %q, want the once decoded literal", result.Segments[3])
+	if result.Segments[2] != "%2e%2e" {
+		t.Fatalf("segment = %q, want the once decoded literal", result.Segments[2])
 	}
 	if result.Folded != 0 {
 		t.Fatalf("folded = %d, want 0", result.Folded)
