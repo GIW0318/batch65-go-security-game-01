@@ -1,0 +1,34 @@
+=== batch65-go-safety-vuln-09 lockfile integrity guard report ===
+
+[1] Missing closure entry
+Verify error              : closure entry missing from lockfile: example.com/child@v0.9.0
+errors.Is(ErrMissingEntry): true
+report                    : {LockEntries:1 Roots:1 ClosureEntries:2 MaxDepth:1 Confirmed:0 Extras:0}
+Conclusion                : closure rejected with ErrMissingEntry before install; no installable set exposed
+
+[2] Extra lockfile entry
+Verify error             : lockfile entry outside closure: 1 registered lockfile entry outside the closure
+errors.Is(ErrExtraEntry) : true
+report.Extras            : 1 (LockEntries=2 ClosureEntries=1)
+Conclusion               : stale legacy row counted as 1 extra and rejected with ErrExtraEntry
+
+[3] Digest bound to path and version
+digest core@v1.2.0 : 2bdcbe1f16225d81...
+digest core@v2.0.0 : 44c93d7346b22c71...
+digest left@v1.2.0 : c1b4ffa885abe49f...
+cross-version Verify error  : lock digest mismatch: example.com/core@v2.0.0
+errors.Is(ErrDigestMismatch) : true
+Conclusion                  : digest comparison binds path+version; same body with another version -> ErrDigestMismatch
+
+[4] Snapshot restore and re-verification
+original report  : {LockEntries:3 Roots:1 ClosureEntries:3 MaxDepth:1 Confirmed:3 Extras:0}
+reverify report  : {LockEntries:3 Roots:1 ClosureEntries:3 MaxDepth:1 Confirmed:3 Extras:0}
+installable paths: [example.com/core example.com/left example.com/right]
+entry count      : 3
+Conclusion       : restored conclusion is invalidated; re-Verify yields 3 sorted entries and identical Stats
+
+=== SUMMARY ===
+missing_closure_rejection=ErrMissingEntry
+extra_entry_rejection=ErrExtraEntry extras=1
+digest_path_version_binding=ErrDigestMismatch on cross-version reuse
+snapshot_restore_reverify_entries=3
